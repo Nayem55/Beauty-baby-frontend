@@ -727,7 +727,8 @@ function ProductEditor() {
   const { store, refresh } = useStore();
   const [data, setData] = useState(isNew ? defaults : null),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [imageLink, setImageLink] = useState("");
   useEffect(() => {
     if (!isNew)
       adminApi("/products")
@@ -769,6 +770,13 @@ function ProductEditor() {
     } finally {
       setBusy(false);
     }
+  }
+  function addImageLink() {
+    const url = imageLink.trim();
+    if (!/^https?:\/\//i.test(url)) { setError("Enter a valid image URL starting with http:// or https://"); return; }
+    if (data.images.includes(url)) return;
+    patch("images", [...data.images, url]);
+    setImageLink("");
   }
   async function save(e) {
     e.preventDefault();
@@ -992,6 +1000,10 @@ function ProductEditor() {
           </section>
           <section className="admin-card">
             <h2>Images</h2>
+            <div className="form-grid">
+              <Input label="Image link" name="imageLink" value={imageLink} onChange={(e) => setImageLink(e.target.value)} placeholder="https://example.com/product.jpg" />
+              <button type="button" className="button secondary" onClick={addImageLink}>Add image link</button>
+            </div>
             <label className="upload-box">
               <Upload size={20} />
               <span>{busy ? "Uploading…" : "Upload image"}</span>
@@ -1563,6 +1575,7 @@ function CrudEditor({ kind, value, busy, onClose, onSave }) {
           )}
           {["categories", "brands", "banners"].includes(kind) && (
             <div className="full">
+              <Input label="Image link" name="image" value={v.image || ""} onChange={change} placeholder="https://example.com/image.jpg" />
               <label className="upload-box compact">
                 <Upload size={18} />
                 <span>{uploading ? "Uploading…" : "Upload image"}</span>
@@ -2279,6 +2292,7 @@ function StoreSettings() {
                 disabled={busy}
               />
             </label>
+            <Input label="Logo image link" name="logo" value={v.logo || ""} onChange={change} placeholder="https://example.com/logo.png" />
             {v.logo && (
               <img className="brand-preview" src={v.logo} alt="Store logo" />
             )}
