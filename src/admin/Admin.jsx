@@ -351,7 +351,7 @@ function Status({ value }) {
     </span>
   );
 }
-function OrderTable({ items, onSelect }) {
+function OrderTable({ items, onSelect, onDelete }) {
   return (
     <div className="admin-table-wrap">
       <table className="admin-table">
@@ -393,6 +393,7 @@ function OrderTable({ items, onSelect }) {
                     <Eye size={17} />
                   </button>
                 )}
+                {onDelete && <button className="icon-action danger" onClick={() => onDelete(o)} aria-label={'Delete '+o.reference}><Trash2 size={16} /></button>}
               </td>
             </tr>
           ))}
@@ -1680,7 +1681,7 @@ function Orders() {
         <Loading />
       ) : items.length ? (
         <div className="admin-card no-pad">
-          <OrderTable items={items} onSelect={setSelected} />
+          <OrderTable items={items} onSelect={setSelected} onDelete={async (order) => {if(!window.confirm('Delete '+order.reference+' permanently? Reserved stock will be returned.'))return;try{await adminApi('/orders/'+order.id,{method:'DELETE'});load();}catch(e){setError(e.message);}}} />
         </div>
       ) : (
         <Empty title="No matching orders." />
@@ -1708,6 +1709,7 @@ function OrderEditor({ order, onClose, onSave }) {
     }),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState(null);
   const set = (key, value) => setV((x) => ({ ...x, [key]: value }));
   async function save(e) {
     e.preventDefault();
@@ -1749,6 +1751,7 @@ function OrderEditor({ order, onClose, onSave }) {
             <h3>Items</h3>
             {order.items.map((i, n) => (
               <div className="summary-item" key={n}>
+                {i.image && <button type="button" onClick={() => setPreview({src:i.image,name:i.name})} aria-label={'Open large image of '+i.name} style={{width:58,height:58,padding:2,flex:'0 0 58px',border:'1px solid #e5dce9',borderRadius:10,background:'#fbf8fd',cursor:'zoom-in'}}><img src={i.image} alt="" style={{width:'100%',height:'100%',objectFit:'contain',display:'block'}} /></button>}
                 <span>
                   {i.name}
                   {i.variantName && " · " + i.variantName}
@@ -1853,6 +1856,7 @@ function OrderEditor({ order, onClose, onSave }) {
           </div>
         </div>
       </form>
+      {preview && <Modal title={preview.name} onClose={() => setPreview(null)} wide><img src={preview.src} alt={preview.name} style={{display:'block',width:'100%',maxHeight:'75vh',objectFit:'contain',background:'#fbf8fd',borderRadius:14}} /></Modal>}
     </Modal>
   );
 }
