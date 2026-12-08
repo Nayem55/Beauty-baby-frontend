@@ -192,7 +192,6 @@ export const en = {
   'product.reviews': 'Reviews',
   'product.boughtIt': 'Bought it',
   'product.noReviews': 'No reviews yet. Bought this toy? Tell other parents what you think.',
-  'product.reviewSignIn': 'Sign in to review a toy you bought',
   'product.related': 'You may also like',
   'product.relatedText': 'More toys little ones love.',
   'product.deliveryReturns': 'Delivery & returns',
@@ -389,6 +388,8 @@ export const en = {
   'wishlist.guestNote': 'Sign in to keep your wishlist on every device.',
 
   'review.title': 'Write a review',
+  'review.displayName': 'Display name (optional)',
+  'review.anonymous': 'Anonymous',
   'review.rating': 'Your rating',
   'review.stars': '{n} stars',
   'review.body': 'Your review',
@@ -590,7 +591,6 @@ export const bn = {
   'product.reviews': 'রিভিউ',
   'product.boughtIt': 'কিনেছেন',
   'product.noReviews': 'এখনো কোনো রিভিউ নেই। খেলনাটি কিনেছেন? অন্য অভিভাবকদের আপনার মতামত জানান।',
-  'product.reviewSignIn': 'কেনা খেলনার রিভিউ দিতে সাইন ইন করুন',
   'product.related': 'আপনার পছন্দ হতে পারে',
   'product.relatedText': 'ছোটদের প্রিয় আরও খেলনা।',
   'product.deliveryReturns': 'ডেলিভারি ও রিটার্ন',
@@ -785,6 +785,8 @@ export const bn = {
   'wishlist.guestNote': 'সব ডিভাইসে উইশলিস্ট রাখতে সাইন ইন করুন।',
 
   'review.title': 'রিভিউ লিখুন',
+  'review.displayName': 'প্রদর্শিত নাম (ঐচ্ছিক)',
+  'review.anonymous': 'নাম প্রকাশে অনিচ্ছুক',
   'review.rating': 'আপনার রেটিং',
   'review.stars': '{n}টি স্টার',
   'review.body': 'আপনার রিভিউ',

@@ -173,7 +173,7 @@ function Filters({ params, update }) {
 // ===========================================================================
 export function ProductDetail() {
   const { slug } = useParams();
-  const { store, user, notify, products } = useStore();
+  const { store, notify, products } = useStore();
   const { t, pick, lang } = useLang();
   const addToBag = useAddToBag();
   const [data, setData] = useState(null);
@@ -340,12 +340,12 @@ export function ProductDetail() {
               <article key={r.id} className="review">
                 <Stars value={r.rating} label={r.rating + ' / 5'} />
                 <p>{r.comment}</p>
-                <small><b>{r.name}</b> · {t('product.boughtIt')} · {fmtDate(r.createdAt, lang)}</small>
+                <small><b>{r.name || t('review.anonymous')}</b>{r.verifiedPurchase && ` · ${t('product.boughtIt')}`} · {fmtDate(r.createdAt, lang)}</small>
               </article>
             ))}
           </div>
         ) : <p className="muted">{t('product.noReviews')}</p>}
-        {user ? <ReviewForm productId={p.id} onDone={msg => notify(msg)} /> : <Link className="btn btn-outline btn-sm" to="/account">{t('product.reviewSignIn')}</Link>}
+        <ReviewForm key={p.id} productId={p.id} onDone={notify} />
       </section>
 
       {related.length > 0 && <div className="full-bleed"><ProductTray title={t('product.related')} text={t('product.relatedText')} items={related} /></div>}
@@ -361,9 +361,18 @@ function ReviewForm({ productId, onDone }) {
   if (!open) return <button type="button" className="btn btn-outline btn-sm" onClick={() => setOpen(true)}>{t('review.title')}</button>;
   return (
     <form className="card review-form" onSubmit={async e => {
-      e.preventDefault(); setBusy(true); setError('');
+      e.preventDefault();
+      if (busy) return;
+      setBusy(true); setError('');
       const form = e.currentTarget;
-      try { await api('/products/' + productId + '/reviews', { method: 'POST', body: { rating, comment: new FormData(form).get('comment') } }); form.reset(); setOpen(false); onDone(t('review.thanks')); }
+      const { displayName, comment } = Object.fromEntries(new FormData(form));
+      try {
+        await api('/products/' + productId + '/reviews', { method: 'POST', body: { rating, displayName, comment } });
+        form.reset();
+        setRating(5);
+        setOpen(false);
+        onDone(t('review.thanks'));
+      }
       catch (err) { setError(err.message); } finally { setBusy(false); }
     }}>
       <h3>{t('review.title')}</h3>
@@ -373,6 +382,7 @@ function ReviewForm({ productId, onDone }) {
           {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className={n <= rating ? 'on' : ''} aria-label={t('review.stars', { n })} aria-pressed={n === rating} onClick={() => setRating(n)}>★</button>)}
         </div>
       </fieldset>
+      <label className="field">{t('review.displayName')}<input name="displayName" autoComplete="nickname" maxLength="80" /></label>
       <label className="field">{t('review.body')}<textarea name="comment" minLength="10" maxLength="2000" required placeholder={t('review.bodyPlaceholder')} /></label>
       <Problem>{error}</Problem>
       <button className="btn btn-brand" disabled={busy}>{t('review.submit')}</button>

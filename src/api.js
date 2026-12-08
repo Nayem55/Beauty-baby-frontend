@@ -1,4 +1,4 @@
-const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN || (typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname}:1009` : '')).replace(/\/$/, '');
+export const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN || (typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname}:1009` : '')).replace(/\/$/, '');
 export async function api(path, options={}) {
  const isForm=options.body instanceof FormData;
  const response=await fetch(API_ORIGIN+'/api'+path,{credentials:'include',...options,headers:{...(!isForm&&options.body?{'Content-Type':'application/json'}:{}),...options.headers},body:options.body?(isForm?options.body:JSON.stringify(options.body)):undefined});

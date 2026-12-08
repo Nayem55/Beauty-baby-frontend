@@ -365,8 +365,8 @@ html:lang(bn) .bb .hero h1 { line-height: 1.15; }
 .bb .pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 32px; font-weight: 700; color: var(--muted); }
 
 /* ---------- Product page ---------- */
-.bb .pdp { display: grid; gap: 24px; margin-top: 16px; }
-@media (min-width: 900px) { .bb .pdp { grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; } }
+.bb .pdp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 16px; }
+@media (min-width: 900px) { .bb .pdp { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; } }
 .bb .gallery-main { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: var(--r-card); background: var(--brand-50); }
 .bb .gallery-main .img { object-fit: contain; background: #fff; }
 .bb .gal-nav { position: absolute; top: 50%; translate: 0 -50%; width: 42px; height: 42px; border-radius: 50%; background: rgb(255 255 255 / .92); box-shadow: var(--shadow-soft); display: grid; place-items: center; }

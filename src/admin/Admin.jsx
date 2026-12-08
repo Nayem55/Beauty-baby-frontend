@@ -41,6 +41,7 @@ import {
   Gift,
 } from "lucide-react";
 import { api, csv, date, download, money, slug } from "../api";
+import { imageUrl } from "../imageUrl";
 import { useStore } from "../context";
 import { Loading, ErrorBox, Empty, Modal } from "../components";
 import "../design/prototype.css";
@@ -119,7 +120,7 @@ export default function Admin() {
     <div className="admin-shell">
       <aside className={"admin-sidebar " + (open ? "open" : "")}>
         <div className="admin-logo">
-          <img src={store.settings.logo} alt="Beauty & baby" />
+          <img src={imageUrl(store.settings.logo)} alt="Beauty & baby" />
           <span>Store admin</span>
           <button onClick={() => setOpen(false)}>
             <X />
@@ -575,7 +576,7 @@ function ProductList() {
                       <td>
                         <div className="table-product">
                           {p.images[0] ? (
-                            <img src={p.images[0]} alt="" />
+                            <img src={imageUrl(p.images[0])} alt="" />
                           ) : (
                             <span>{p.type === "toy" ? "🧸" : "🧴"}</span>
                           )}
@@ -1116,7 +1117,7 @@ function ProductEditor() {
             <div className="image-list">
               {data.images.map((src, i) => (
                 <div key={src}>
-                  <img src={src} alt="" />
+                  <img src={imageUrl(src)} alt="" />
                   <button
                     type="button"
                     onClick={() =>
@@ -1764,7 +1765,7 @@ function CrudEditor({ kind, value, busy, onClose, onSave }) {
                 />
               </label>
               {v.image && (
-                <img className="form-image" src={v.image} alt="Preview" />
+                <img className="form-image" src={imageUrl(v.image)} alt="Preview" />
               )}
             </div>
           )}
@@ -1938,7 +1939,7 @@ function OrderEditor({ order, onClose, onSave }) {
             <h3>Items</h3>
             {order.items.map((i, n) => (
               <div className="summary-item" key={n}>
-                {i.image && <button type="button" onClick={() => setPreview({src:i.image,name:i.name})} aria-label={'Open large image of '+i.name} style={{width:58,height:58,padding:2,flex:'0 0 58px',border:'1px solid #e5dce9',borderRadius:10,background:'#fbf8fd',cursor:'zoom-in'}}><img src={i.image} alt="" style={{width:'100%',height:'100%',objectFit:'contain',display:'block'}} /></button>}
+                {i.image && <button type="button" onClick={() => setPreview({src:i.image,name:i.name})} aria-label={'Open large image of '+i.name} style={{width:58,height:58,padding:2,flex:'0 0 58px',border:'1px solid #e5dce9',borderRadius:10,background:'#fbf8fd',cursor:'zoom-in'}}><img src={imageUrl(i.image)} alt="" style={{width:'100%',height:'100%',objectFit:'contain',display:'block'}} /></button>}
                 <span>
                   {i.name}
                   {i.variantName && " · " + i.variantName}
@@ -2055,7 +2056,7 @@ function OrderEditor({ order, onClose, onSave }) {
           </div>
         </div>
       </form>
-      {preview && <Modal title={preview.name} onClose={() => setPreview(null)} wide><img src={preview.src} alt={preview.name} style={{display:'block',width:'100%',maxHeight:'75vh',objectFit:'contain',background:'#fbf8fd',borderRadius:14}} /></Modal>}
+      {preview && <Modal title={preview.name} onClose={() => setPreview(null)} wide><img src={imageUrl(preview.src)} alt={preview.name} style={{display:'block',width:'100%',maxHeight:'75vh',objectFit:'contain',background:'#fbf8fd',borderRadius:14}} /></Modal>}
     </Modal>
   );
 }
@@ -2217,8 +2218,7 @@ function Reviews() {
   return (
     <>
       <AdminTitle title="Reviews">
-        Approve verified customer experiences before they appear in your
-        storefront.
+        Approve customer and guest reviews before they appear in your storefront.
       </AdminTitle>
       <ErrorBox>{error}</ErrorBox>
       {!data ? (
@@ -2228,7 +2228,7 @@ function Reviews() {
           {data.map((r) => (
             <article className="admin-card" key={r.id}>
               <div className="row-between">
-                <b>{r.name}</b>
+                <b>{r.name || "Anonymous"}</b>
                 <Status value={r.approved ? "approved" : "pending"} />
               </div>
               <small>
@@ -2503,7 +2503,7 @@ function StoreSettings() {
             </label>
             <Input label="Logo image link" name="logo" value={v.logo || ""} onChange={change} placeholder="https://example.com/logo.png" />
             {v.logo && (
-              <img className="brand-preview" src={v.logo} alt="Store logo" />
+              <img className="brand-preview" src={imageUrl(v.logo)} alt="Store logo" />
             )}
           </>
         )}
