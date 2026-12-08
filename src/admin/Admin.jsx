@@ -38,10 +38,14 @@ import {
   AlertTriangle,
   Eye,
   ArrowLeft,
+  Gift,
 } from "lucide-react";
 import { api, csv, date, download, money, slug } from "../api";
 import { useStore } from "../context";
 import { Loading, ErrorBox, Empty, Modal } from "../components";
+import "../design/prototype.css";
+import "../styles.css";
+import "../password.css";
 import "../admin.css";
 import "../admin-fix.css";
 
@@ -55,6 +59,7 @@ const nav = [
   ["Banners", "banners", Image],
   ["Brands", "brands", Tags],
   ["Coupons", "coupons", Ticket],
+  ["Gift boxes", "bundles", Gift],
   ["Newsletter", "newsletter", Mail],
   ["Pages", "pages", FileText],
   ["Reviews", "reviews", Star],
@@ -74,7 +79,9 @@ const labels = {
   banners: "Campaigns",
   coupons: "Coupons",
   pages: "Pages",
+  bundles: "Gift boxes",
 };
+const singular = { bundles: "gift box", categories: "category" };
 function adminApi(path, options) {
   return api("/admin" + path, options);
 }
@@ -137,7 +144,7 @@ export default function Admin() {
           <Link to="/" target="_blank">
             View storefront ↗
           </Link>
-          <button onClick={() => logout().then(() => navigate("/"))}>
+          <button onClick={() => logout().then(() => { window.location.href = "/"; })}>
             <LogOut size={16} />
             Sign out
           </button>
@@ -168,6 +175,7 @@ export default function Admin() {
             <Route path="brands" element={<CrudList kind="brands" />} />
             <Route path="banners" element={<CrudList kind="banners" />} />
             <Route path="coupons" element={<CrudList kind="coupons" />} />
+            <Route path="bundles" element={<CrudList kind="bundles" />} />
             <Route path="pages" element={<CrudList kind="pages" />} />
             <Route path="orders" element={<Orders />} />
             <Route path="customers" element={<Customers />} />
@@ -720,6 +728,21 @@ const defaults = {
   variants: [],
   seoTitle: "",
   seoDescription: "",
+  nameBn: "",
+  descriptionBn: "",
+  usageBn: "",
+  ageMin: 0,
+  ageMax: 0,
+  batteries: "",
+  safety: [],
+};
+const safetyLabels = {
+  "small-parts": "Contains small parts (not for under 3s)",
+  "adult-supervision": "Play under adult supervision",
+  "not-under-3": "Not suitable for children under 3",
+  "not-under-36m-cord": "Long cord (not for under 3s)",
+  "outdoor-only": "Outdoor use only",
+  "packaging": "Keep packaging away from small children",
 };
 function ProductEditor() {
   const { id } = useParams(),
@@ -747,7 +770,7 @@ function ProductEditor() {
     const { name, value } = e.target;
     setData((p) => ({
       ...p,
-      [name]: ["price", "comparePrice", "stock", "lowStock"].includes(name)
+      [name]: ["price", "comparePrice", "stock", "lowStock", "ageMin", "ageMax"].includes(name)
         ? Number(value)
         : value,
       ...(name === "name" && isNew && !p.slug ? { slug: slug(value) } : {}),
@@ -873,6 +896,81 @@ function ProductEditor() {
                 value={data.usage}
                 onChange={change}
                 rows={4}
+              />
+            </div>
+          </section>
+          <section className="admin-card">
+            <h2>Toy details</h2>
+            <div className="form-grid">
+              <Input
+                label="Age from (months)"
+                name="ageMin"
+                type="number"
+                value={data.ageMin}
+                onChange={change}
+                help="e.g. 36 = 3 years. Leave 0 if not set."
+              />
+              <Input
+                label="Age up to (months)"
+                name="ageMax"
+                type="number"
+                value={data.ageMax}
+                onChange={change}
+                help="Leave 0 for no upper age."
+              />
+              <Input
+                label="Batteries"
+                name="batteries"
+                value={data.batteries}
+                onChange={change}
+                options={[
+                  { value: "", label: "Not shown" },
+                  { value: "none", label: "Not needed" },
+                  { value: "included", label: "Needed, included" },
+                  { value: "not-included", label: "Needed, not included" },
+                ]}
+              />
+            </div>
+            <p className="muted">Safety notes shown on the product page</p>
+            {Object.entries(safetyLabels).map(([key, label]) => (
+              <Toggle
+                key={key}
+                label={label}
+                checked={data.safety?.includes(key)}
+                onChange={(on) =>
+                  patch(
+                    "safety",
+                    on
+                      ? [...(data.safety || []), key]
+                      : (data.safety || []).filter((x) => x !== key),
+                  )
+                }
+              />
+            ))}
+          </section>
+          <section className="admin-card">
+            <h2>Bangla (optional)</h2>
+            <p className="muted">Shown when a visitor switches the shop to Bangla. Leave empty to show the English text.</p>
+            <div className="form-grid">
+              <Input
+                label="Product name in Bangla"
+                name="nameBn"
+                value={data.nameBn}
+                onChange={change}
+              />
+              <Input
+                label="Description in Bangla"
+                name="description"
+                value={data.descriptionBn}
+                onChange={(e) => patch("descriptionBn", e.target.value)}
+                rows={5}
+              />
+              <Input
+                label="How to use in Bangla"
+                name="usageBn"
+                value={data.usageBn}
+                onChange={change}
+                rows={3}
               />
             </div>
           </section>
@@ -1137,6 +1235,8 @@ const crudDefaults = {
     style: "baby",
     order: 0,
     active: true,
+    nameBn: "",
+    descriptionBn: "",
   },
   brands: { name: "", slug: "", description: "", image: "", active: true },
   banners: {
@@ -1158,6 +1258,18 @@ const crudDefaults = {
     active: true,
   },
   pages: { title: "", slug: "", content: "", active: true },
+  bundles: {
+    name: "Gift box",
+    nameBn: "গিফট বক্স",
+    description: "",
+    descriptionBn: "",
+    pickCount: 3,
+    maxItemPrice: 0,
+    discountType: "none",
+    discountValue: 0,
+    freeGiftWrap: true,
+    active: true,
+  },
 };
 function CrudList({ kind }) {
   const { store, refresh } = useStore();
@@ -1347,7 +1459,7 @@ function CrudEditor({ kind, value, busy, onClose, onSave }) {
     const { name, value } = e.target;
     set(
       name,
-      ["order", "value", "minOrder", "maxDiscount", "usageLimit"].includes(name)
+      ["order", "value", "minOrder", "maxDiscount", "usageLimit", "pickCount", "maxItemPrice", "discountValue"].includes(name)
         ? Number(value)
         : value,
     );
@@ -1374,7 +1486,7 @@ function CrudEditor({ kind, value, busy, onClose, onSave }) {
   }
   return (
     <Modal
-      title={(v.id ? "Edit " : "Add ") + labels[kind].slice(0, -1)}
+      title={(v.id ? "Edit " : "Add ") + (singular[kind] || labels[kind].slice(0, -1).toLowerCase())}
       onClose={onClose}
     >
       <form
@@ -1433,6 +1545,70 @@ function CrudEditor({ kind, value, busy, onClose, onSave }) {
                 value={v.order}
                 onChange={change}
               />
+              <Input
+                label="Name in Bangla (optional)"
+                name="nameBn"
+                value={v.nameBn}
+                onChange={change}
+              />
+              <Input
+                label="Description in Bangla (optional)"
+                name="descriptionBn"
+                value={v.descriptionBn}
+                onChange={change}
+                rows={3}
+              />
+            </>
+          )}
+          {kind === "bundles" && (
+            <>
+              <Input label="Name" name="name" value={v.name} onChange={change} required />
+              <Input label="Name in Bangla" name="nameBn" value={v.nameBn} onChange={change} />
+              <Input
+                label="How many toys in a box"
+                name="pickCount"
+                type="number"
+                value={v.pickCount}
+                onChange={change}
+                help="The bag needs at least this many gift-box toys."
+              />
+              <Input
+                label="Highest toy price allowed (৳)"
+                name="maxItemPrice"
+                type="number"
+                value={v.maxItemPrice}
+                onChange={change}
+                help="0 = any price."
+              />
+              <Input
+                label="Box discount"
+                name="discountType"
+                value={v.discountType}
+                onChange={change}
+                options={[
+                  { value: "none", label: "No discount" },
+                  { value: "percent", label: "Percent off the box" },
+                  { value: "fixed", label: "Taka off the box" },
+                ]}
+              />
+              <Input
+                label="Discount value"
+                name="discountValue"
+                type="number"
+                value={v.discountValue}
+                onChange={change}
+                disabled={v.discountType === "none"}
+              />
+              <Input label="Description" name="description" value={v.description} onChange={change} rows={3} />
+              <Input label="Description in Bangla" name="descriptionBn" value={v.descriptionBn} onChange={change} rows={3} />
+              <div className="full">
+                <Toggle
+                  label="Free gift wrap for gift boxes"
+                  checked={v.freeGiftWrap}
+                  onChange={(x) => set("freeGiftWrap", x)}
+                />
+                <p className="muted">Toys join a gift box when "Available for gift box" is ticked on the product. Only the first active gift box is used.</p>
+              </div>
             </>
           )}
           {kind === "brands" && (
@@ -1741,6 +1917,17 @@ function OrderEditor({ order, onClose, onSave }) {
               <br />
               {order.customer.city}
             </p>
+            {order.giftWrap && (
+              <p style={{ background: "#fff0b8", borderRadius: 12, padding: "10px 12px" }}>
+                <b>🎁 {order.giftBox ? "Gift box: wrap the toys together" : "Gift wrap this order"}</b>
+                {order.giftNote && (
+                  <>
+                    <br />
+                    Card message: “{order.giftNote}”
+                  </>
+                )}
+              </p>
+            )}
             {order.customer.notes && (
               <p>
                 <b>Customer note</b>
@@ -1774,6 +1961,18 @@ function OrderEditor({ order, onClose, onSave }) {
               <div className="summary-line">
                 <span>Discount</span>
                 <b>−{money(order.discount)}</b>
+              </div>
+            )}
+            {order.bundleDiscount > 0 && (
+              <div className="summary-line">
+                <span>Gift box saving</span>
+                <b>−{money(order.bundleDiscount)}</b>
+              </div>
+            )}
+            {order.giftWrap && (
+              <div className="summary-line">
+                <span>Gift wrap</span>
+                <b>{order.giftWrapFee ? money(order.giftWrapFee) : "Free"}</b>
               </div>
             )}
             <div className="summary-line total">
@@ -2160,7 +2359,7 @@ function StoreSettings() {
     const { name, value } = e.target;
     set(
       name,
-      ["insideDhaka", "outsideDhaka", "freeShippingMin"].includes(name)
+      ["insideDhaka", "outsideDhaka", "freeShippingMin", "giftWrapFee"].includes(name)
         ? Number(value)
         : value,
     );
@@ -2266,6 +2465,12 @@ function StoreSettings() {
                 onChange={change}
               />
               <Input
+                label="Announcement bar in Bangla (optional)"
+                name="announcementBn"
+                value={v.announcementBn}
+                onChange={change}
+              />
+              <Input
                 label="Support email"
                 name="email"
                 type="email"
@@ -2328,6 +2533,25 @@ function StoreSettings() {
                 label="Hero description"
                 name="heroDescription"
                 value={v.heroDescription}
+                onChange={change}
+                rows={3}
+              />
+              <Input
+                label="Hero title in Bangla (optional)"
+                name="heroTitleBn"
+                value={v.heroTitleBn}
+                onChange={change}
+              />
+              <Input
+                label="Hero accent in Bangla (optional)"
+                name="heroAccentBn"
+                value={v.heroAccentBn}
+                onChange={change}
+              />
+              <Input
+                label="Hero description in Bangla (optional)"
+                name="heroDescriptionBn"
+                value={v.heroDescriptionBn}
                 onChange={change}
                 rows={3}
               />
@@ -2410,6 +2634,14 @@ function StoreSettings() {
                 type="number"
                 value={v.freeShippingMin}
                 onChange={change}
+              />
+              <Input
+                label="Gift wrap fee (৳)"
+                name="giftWrapFee"
+                type="number"
+                value={v.giftWrapFee ?? 50}
+                onChange={change}
+                help="Charged when a shopper ticks gift wrap at checkout. Gift boxes can wrap for free."
               />
               <Input
                 label="Payment instructions"

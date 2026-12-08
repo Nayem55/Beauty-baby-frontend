@@ -1,18 +1,160 @@
-import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {createPortal} from 'react-dom';
-import {Link,useNavigate} from 'react-router-dom';
-import markup from './design/home.html?raw';
-import {useStore} from './context';
-import {money} from './api';
-import {ProductCard,Empty} from './components';
-import {optimizedImageUrl} from './imageUrl';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useStore, stockOf } from './context';
+import { useLang } from './i18n';
+import { Icon, Img, ProductTray, SectionHead } from './shop/ui';
+import { optimizedImageUrl } from './imageUrl';
 
-function CategoryArt({style}) {return style==='baby'?<svg className="cat-art" viewBox="0 0 130 160"><circle cx="65" cy="80" r="54" fill="#fff" opacity=".55"/><path d="M49 44h32l5 87H44z" fill="#674493"/><rect x="56" y="25" width="20" height="24" rx="7" fill="#4B2E83"/><text x="65" y="91" textAnchor="middle" fill="white" fontSize="13" fontFamily="Georgia">B&amp;B</text></svg>:style==='toys'?<svg className="cat-art" viewBox="0 0 160 130"><path d="M26 67h108l-16 18H43z" fill="#c58c52"/><rect x="74" y="27" width="12" height="71" rx="6" fill="#9d6b3d" transform="rotate(90 80 63)"/><path d="M80 39 51 15h17l22 18M80 84l-24 24h18l19-21" fill="#d6a469"/><circle cx="49" cy="89" r="10" fill="#82552f"/><circle cx="112" cy="89" r="10" fill="#82552f"/></svg>:style==='beauty'?<svg className="cat-art" viewBox="0 0 130 160"><rect x="48" y="62" width="36" height="72" rx="8" fill="#d9ad5b"/><path d="M58 61h16l-4-18H62z" fill="#c7913e"/><circle cx="66" cy="31" r="14" fill="#fff" opacity=".85"/><text x="66" y="104" textAnchor="middle" fill="#fff" fontSize="12" fontFamily="Georgia">B&amp;B</text></svg>:<svg className="cat-art" viewBox="0 0 150 150"><rect x="26" y="54" width="98" height="74" rx="7" fill="#553280"/><rect x="68" y="54" width="16" height="74" fill="#c7a6df"/><rect x="20" y="46" width="110" height="24" rx="5" fill="#6b4697"/><path d="M75 46C53 28 50 15 63 13c13-2 17 19 12 33Zm0 0c22-18 25-31 12-33-13-2-17 19-12 33Z" fill="#e7d7f3"/></svg>;}
-export default function Home(){const{store,products,add,notify}=useStore();const root=useRef(),[slots,setSlots]=useState({}),[chosen,setChosen]=useState([]);const navigate=useNavigate();const gifts=products.filter(p=>p.giftEligible&&!p.variants.length&&p.stock>0).slice(0,6);const picks=products.slice(0,4);const s=store.settings;
- useLayoutEffect(()=>{setSlots(Object.fromEntries(['productGrid','homeCategories','bundleOptions','homeCommunity'].map(id=>[id,root.current.querySelector('#'+id)])));const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.05});root.current.querySelectorAll('.reveal').forEach(e=>observer.observe(e));return()=>observer.disconnect();},[]);
- useEffect(()=>{const node=root.current;const text=(sel,value)=>{const el=node.querySelector(sel);if(el)el.textContent=value;};text('.hero h1',s.heroTitle);const title=node.querySelector('.hero h1');title.append(document.createElement('br'));const em=document.createElement('em');em.textContent=s.heroAccent;title.append(em);text('.hero-copy p',s.heroDescription);const eyebrow=node.querySelector('.eyebrow');eyebrow.lastChild.textContent=' '+s.heroEyebrow;text('.story h2',s.storyTitle);text('.story p',s.storyDescription);text('#shop .section-head p',s.categoryDescription);text('.products-section .section-head p',s.productDescription);text('.community .section-head p',s.communityDescription);node.querySelector('.brand-orb img').src=s.logo;node.querySelector('.community').hidden=!s.showCommunity;node.querySelector('.bundle').hidden=!s.showBundles;node.querySelector('.spotlight').style.gridTemplateColumns=s.showBundles?'':'1fr';text('.service-item small',s.freeShippingMin?'Orders above '+money(s.freeShippingMin):'Delivery across Bangladesh');},[s]);
- useEffect(()=>{const node=root.current;node.querySelector('#bundleCount').textContent=chosen.length;node.querySelector('#bundleTotal').textContent=money(chosen.reduce((n,id)=>n+(products.find(p=>p.id===id)?.price||0),0));node.querySelector('#bundleProgress').style.width=(chosen.length/3*100)+'%';},[chosen,products]);
- useEffect(()=>{const art=root.current.querySelector('#heroArt'),stage=root.current.querySelector('#productStage');if(!matchMedia('(pointer:fine)').matches)return;const move=e=>{const r=art.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;stage.style.transform=`rotateY(${x*10}deg) rotateX(${-y*8}deg) translate3d(${x*8}px,${y*7}px,0)`;};const leave=()=>stage.style.transform='';art.addEventListener('mousemove',move);art.addEventListener('mouseleave',leave);return()=>{art.removeEventListener('mousemove',move);art.removeEventListener('mouseleave',leave);};},[]);
- function click(e){const a=e.target.closest('a');if(a?.getAttribute('href')?.startsWith('/')){e.preventDefault();navigate(a.getAttribute('href'));}if(e.target.closest('#bundleAdd')){if(chosen.length!==3)return notify('Choose exactly 3 favorites for your gift box.');chosen.forEach(id=>add(products.find(p=>p.id===id)));setChosen([]);notify('Your three gift picks have been added to your bag.');}}
- return <>{store.banners.length>0&&<div className="campaigns shell">{store.banners.map(b=><Link key={b.id} to={b.link}><img src={optimizedImageUrl(b.image,{width:2000,quality:'auto:good'})} alt={b.title}/><span><b>{b.title}</b>{b.subtitle}</span></Link>)}</div>}<div ref={root} onClick={click} dangerouslySetInnerHTML={{__html:markup}}/>{slots.productGrid&&createPortal(picks.length?picks.map(p=><ProductCard key={p.id} p={p}/>):<Empty title="More favorites are on their way.">Explore all our collections.</Empty>,slots.productGrid)}{slots.homeCategories&&createPortal(store.categories.filter(c=>!c.parentId).map(c=><Link key={c.id} className={'cat cat-'+c.style+' reveal in'} to={'/shop?category='+c.slug}><h3>{c.name}</h3><p>{c.description}</p><div className="arrow">→</div>{c.image?<img className="cat-art" src={optimizedImageUrl(c.image,{width:560})} alt=""/>:<CategoryArt style={c.style}/>}</Link>),slots.homeCategories)}{slots.bundleOptions&&createPortal(gifts.map(p=>{const selected=chosen.includes(p.id);return <button key={p.id} className={'bundle-chip '+(selected?'active':'')} aria-pressed={selected} onClick={()=>{if(!selected&&chosen.length===3)return notify('Your gift box already has 3 picks.');setChosen(c=>selected?c.filter(id=>id!==p.id):[...c,p.id]);}}><div className="chip-art">{p.images[0]?<img src={optimizedImageUrl(p.images[0],{width:320})} alt=""/>:p.type==='toy'?'🧸':p.type==='gift'?'🎀':p.type==='oil'?'✨':p.type==='jar'?'🫧':'🧴'}</div><span className="chip-copy"><b>{p.name}</b><small>{selected?'Selected':'Tap to select'}</small></span></button>;}),slots.bundleOptions)}{slots.homeCommunity&&createPortal(s.communityItems.map((c,i)=><div className="ugc reveal in" key={i}>{c.image?<img src={optimizedImageUrl(c.image,{width:320})} alt={c.label}/>:<div className="emoji">{c.emoji}</div>}<span>{c.label}</span></div>),slots.homeCommunity)}</>;
+export const AGE_BANDS = ['0-12m', '1-2y', '3-5y', '6-8y', '9y+'];
+export const PRICE_BANDS = [
+  { key: 'u500', min: '', max: 499 },
+  { key: '500-1000', min: 500, max: 1000 },
+  { key: '1000-2500', min: 1000, max: 2500 },
+  { key: '2500+', min: 2500, max: '' },
+];
+const TINTS = ['var(--sky)', 'var(--pink)', 'var(--lemon)', 'var(--mint)', 'var(--peach)', 'var(--lilac)'];
+const AGE_TINTS = ['var(--pink)', 'var(--lemon)', 'var(--mint)', 'var(--sky)', 'var(--peach)'];
+const BAND_BG = ['var(--brand)', 'var(--brand-500)', '#8B6BBE', 'var(--brand-800)'];
+
+export const priceQuery = b => '/shop?' + new URLSearchParams(Object.entries({ min: b.min, max: b.max }).filter(([, v]) => v !== '')).toString();
+
+export default function Home() {
+  const { store, products } = useStore();
+  const { t, pick } = useLang();
+  const navigate = useNavigate();
+  const [q, setQ] = useState('');
+  const s = store.settings;
+  const cats = store.categories.filter(c => !c.parentId);
+  const live = products.filter(p => p.price > 0);
+  const best = live.filter(p => p.tag === 'Best Seller').concat(live.filter(p => p.tag !== 'Best Seller' && p.featured)).slice(0, 8);
+  const bestsellers = best.length >= 2 ? best : live.slice(0, 8);
+  const newest = [...live].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 8);
+  const onSale = live.filter(p => p.comparePrice > p.price).slice(0, 8);
+  const featured = live.filter(p => p.featured).slice(0, 8);
+  const floaters = (featured.length ? featured : live).filter(p => p.images?.[0]).slice(0, 4);
+  const giftToys = live.filter(p => p.giftEligible && stockOf(p) > 0 && p.images?.[0]).slice(0, 3);
+  const bundle = store.bundle;
+  const title = pick(s.heroTitle, s.heroTitleBn);
+  const accent = pick(s.heroAccent, s.heroAccentBn);
+  const description = pick(s.heroDescription, s.heroDescriptionBn);
+  const trust = [
+    ['cash', t('trust.codTitle'), t('trust.codText')],
+    ['truck', t('trust.deliveryTitle'), t('trust.deliveryText')],
+    ['shield', t('trust.checkedTitle'), t('trust.checkedText')],
+    ['chat', t('trust.peopleTitle'), t('trust.peopleText')],
+  ];
+
+  return (
+    <>
+      <section className="hero">
+        <span aria-hidden className="blob b1" />
+        <span aria-hidden className="blob b2" />
+        <span aria-hidden className="blob b3" />
+        <span aria-hidden className="blob b4" />
+        <div aria-hidden className="floaters">
+          {floaters.map((p, i) => <span key={p.id} className={'floater f' + i}><img src={optimizedImageUrl(p.images[0], { width: 300 })} alt="" /></span>)}
+        </div>
+        <div className="wrap hero-copy">
+          <h1>{title}{accent && <><br /><span className="accent">{accent}</span></>}</h1>
+          {description && <p>{description}</p>}
+          <form role="search" className="hero-search" onSubmit={e => { e.preventDefault(); navigate('/shop' + (q.trim() ? '?q=' + encodeURIComponent(q.trim()) : '')); }}>
+            <Icon name="search" />
+            <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t('home.heroPlaceholder')} aria-label={t('home.heroButton')} />
+            <button className="btn btn-sun">{t('home.heroButton')}</button>
+          </form>
+          {cats.length > 0 && (
+            <div className="quick">
+              <span>{t('home.popular')}</span>
+              {cats.slice(0, 4).map(c => <Link key={c.id} to={'/shop?category=' + c.slug}>{pick(c.name, c.nameBn)}</Link>)}
+            </div>
+          )}
+        </div>
+      </section>
+      <svg aria-hidden className="hero-curve" viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 60C360 0 1080 0 1440 60z" fill="currentColor" /></svg>
+
+      <div className="home-stack">
+        {store.banners.length > 0 && (
+          <section className="wrap campaigns">
+            {store.banners.map(b => (
+              <Link key={b.id} to={b.link || '/shop'} className="campaign">
+                <img src={optimizedImageUrl(b.image, { width: 1400, quality: 'auto:good' })} alt="" loading="lazy" />
+                <span><b>{b.title}</b>{b.subtitle}</span>
+              </Link>
+            ))}
+          </section>
+        )}
+
+        {cats.length > 0 && (
+          <section className="wrap">
+            <SectionHead title={t('home.categoriesTitle')} text={pick(s.categoryDescription) || t('home.categoriesText')} more={{ to: '/shop', label: t('home.allCategories') }} />
+            <div className="cat-row">
+              {cats.map((c, i) => (
+                <Link key={c.id} to={'/shop?category=' + c.slug} className="cat">
+                  <span className="cat-circle" style={{ background: TINTS[i % TINTS.length], borderColor: TINTS[i % TINTS.length] }}><Img src={c.image} width={360} /></span>
+                  {pick(c.name, c.nameBn)}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <ProductTray title={t('home.bestTitle')} text={t('home.bestText')} items={bestsellers} more={{ to: '/shop', label: t('shop.seeAll') }} />
+
+        <section className="wrap" id="shop-by-age">
+          <SectionHead title={t('home.agesTitle')} text={t('home.agesText')} />
+          <div className="tiles ages">
+            {AGE_BANDS.map((b, i) => (
+              <Link key={b} to={'/shop?age=' + encodeURIComponent(b)} className="tile" style={{ background: AGE_TINTS[i] }}>
+                <b>{t('ages.' + b + '.n')}</b>
+                <span>{t('ages.' + b + '.unit')}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {bundle && (
+          <section className="wrap">
+            <div className="giftpanel">
+              <div className="giftpanel-copy">
+                <span className="kick"><Icon name="gift" size={16} />{t('home.giftKick')}</span>
+                <h2>{t('home.giftTitle', { count: bundle.pickCount })}</h2>
+                <p>{pick(bundle.description, bundle.descriptionBn) || t('home.giftText')}</p>
+                <Link to="/gift-box" className="btn btn-sun btn-lg">{t('home.giftButton')}<Icon name="arrow" /></Link>
+              </div>
+              <div className="giftpanel-photos">
+                {giftToys.map((p, i) => <span key={p.id} className={i === 1 ? 'lift' : ''}><Img src={p.images[0]} width={400} /></span>)}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <ProductTray title={t('home.newTitle')} text={t('home.newText')} more={{ to: '/shop?sort=newest', label: t('home.seeAllNew') }} items={newest} />
+        {onSale.length >= 2 && <ProductTray title={t('home.saleTitle')} text={t('home.saleText')} more={{ to: '/shop?sale=1', label: t('home.seeAllOffers') }} items={onSale} />}
+        {featured.length >= 2 && <ProductTray title={t('home.featuredTitle')} text={t('home.featuredText')} items={featured} />}
+
+        <section className="wrap">
+          <SectionHead title={t('home.priceTitle')} text={t('home.priceText')} />
+          <div className="tiles prices">
+            {PRICE_BANDS.map((b, i) => (
+              <Link key={b.key} to={priceQuery(b)} className="tile price-tile" style={{ background: BAND_BG[i] }}>
+                {t('prices.' + b.key + '.label')}
+                <small>{t('prices.' + b.key + '.sub')}</small>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="wrap">
+          <ul className="trust">
+            {trust.map(([icon, title, text]) => (
+              <li key={icon}>
+                <span className="trust-icon"><Icon name={icon} /></span>
+                <span><b>{title}</b><small>{text}</small></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
+  );
 }
