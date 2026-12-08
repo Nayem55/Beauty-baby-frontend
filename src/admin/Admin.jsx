@@ -1108,8 +1108,8 @@ function ProductEditor() {
           </section>
           <section className="admin-card">
             <h2>Images</h2>
-            <div className="form-grid">
-              <Input label="Image link" name="imageLink" value={imageLink} onChange={(e) => setImageLink(e.target.value)} placeholder="https://example.com/product.jpg" />
+            <div className="product-image-link-row">
+              <Input label="Image link" name="imageLink" value={imageLink} onChange={(e) => setImageLink(e.target.value)} placeholder="https://example.com/image.jpg" />
               <button type="button" className="button secondary" onClick={addImageLink}>Add image link</button>
             </div>
             <label className="upload-box">

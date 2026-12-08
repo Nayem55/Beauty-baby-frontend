@@ -2,3 +2,26 @@
 .admin-sidebar nav a{display:flex;min-width:0;width:100%;white-space:nowrap}
 .admin-sidebar{height:100vh;min-height:0}
 .admin-main{min-width:0}
+
+.product-image-link-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.product-image-link-row .field {
+  margin: 0;
+}
+
+.product-image-link-row .button {
+  min-height: 43px;
+  padding: 10px 12px;
+}
+
+@media (max-width: 450px) {
+  .product-image-link-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
