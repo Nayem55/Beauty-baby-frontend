@@ -745,6 +745,14 @@ const safetyLabels = {
   "outdoor-only": "Outdoor use only",
   "packaging": "Keep packaging away from small children",
 };
+const productAgeGroups = [
+  { value: "", label: "No age group", min: 0, max: 0 },
+  { value: "0-12m", label: "0–12 months", min: 0, max: 11 },
+  { value: "1-2y", label: "1–2 years", min: 12, max: 35 },
+  { value: "3-5y", label: "3–5 years", min: 36, max: 71 },
+  { value: "6-8y", label: "6–8 years", min: 72, max: 107 },
+  { value: "9y+", label: "9+ years", min: 108, max: 0 },
+];
 function ProductEditor() {
   const { id } = useParams(),
     isNew = id === "new";
@@ -781,6 +789,7 @@ function ProductEditor() {
   const categories = store.categories;
   const parent = categories.filter((c) => !c.parentId);
   const subs = categories.filter((c) => c.parentId === data.categoryId);
+  const ageGroup = productAgeGroups.find(({ min, max }) => min === (data.ageMin || 0) && max === (data.ageMax || 0));
   async function upload(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -904,22 +913,6 @@ function ProductEditor() {
             <h2>Toy details</h2>
             <div className="form-grid">
               <Input
-                label="Age from (months)"
-                name="ageMin"
-                type="number"
-                value={data.ageMin}
-                onChange={change}
-                help="e.g. 36 = 3 years. Leave 0 if not set."
-              />
-              <Input
-                label="Age up to (months)"
-                name="ageMax"
-                type="number"
-                value={data.ageMax}
-                onChange={change}
-                help="Leave 0 for no upper age."
-              />
-              <Input
                 label="Batteries"
                 name="batteries"
                 value={data.batteries}
@@ -1038,7 +1031,7 @@ function ProductEditor() {
           </section>
         </div>
         <aside>
-          <section className="admin-card sticky">
+          <section className="admin-card">
             <h2>Organization</h2>
             <Input
               label="Collection"
@@ -1082,6 +1075,21 @@ function ProductEditor() {
                 "Sale",
               ]}
             />
+            <Input
+              label="Shop by Age group"
+              name="ageGroup"
+              value={ageGroup?.value ?? "custom"}
+              onChange={(e) => {
+                const group = productAgeGroups.find(({ value }) => value === e.target.value);
+                if (group) setData((p) => ({ ...p, ageMin: group.min, ageMax: group.max }));
+              }}
+              options={ageGroup ? productAgeGroups : [...productAgeGroups, { value: "custom", label: "Custom age range" }]}
+              help="Controls which Shop by Age results include this product. Use the range below if it fits more than one group."
+            />
+            <div className="form-grid">
+              <Input label="Age from (months)" name="ageMin" type="number" value={data.ageMin ?? 0} onChange={change} />
+              <Input label="Age up to (months)" name="ageMax" type="number" value={data.ageMax ?? 0} onChange={change} help="Use 0 for no upper limit." />
+            </div>
             <Toggle
               label="Visible in the storefront"
               checked={data.active}
