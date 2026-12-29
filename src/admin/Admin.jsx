@@ -2709,8 +2709,7 @@ function StoreSettings() {
           <>
             <h2>Marketing & integrations</h2>
             <p className="muted">
-              Connect analytics, Meta Pixel and Cloudinary from this panel. API
-              secrets stay on the server.
+              Connect Google Analytics and Meta Pixel. New images are stored in the store database.
             </p>
             <Toggle
               label="Google Analytics"
@@ -2780,110 +2779,7 @@ function StoreSettings() {
               }
               placeholder="123456789012345"
             />
-            <Toggle
-              label="Cloudinary uploads"
-              checked={v.integrations?.cloudinary?.enabled}
-              onChange={(x) =>
-                setV((p) => ({
-                  ...p,
-                  integrations: {
-                    ...p.integrations,
-                    cloudinary: { ...p.integrations?.cloudinary, enabled: x },
-                  },
-                }))
-              }
-            />
-            <div className="form-grid">
-              <Input
-                label="Cloud name"
-                name="cloud-name"
-                value={v.integrations?.cloudinary?.cloudName || ""}
-                onChange={(e) =>
-                  setV((p) => ({
-                    ...p,
-                    integrations: {
-                      ...p.integrations,
-                      cloudinary: {
-                        ...p.integrations?.cloudinary,
-                        cloudName: e.target.value,
-                      },
-                    },
-                  }))
-                }
-              />
-              <Input
-                label="Upload preset"
-                name="upload-preset"
-                value={v.integrations?.cloudinary?.uploadPreset || ""}
-                onChange={(e) =>
-                  setV((p) => ({
-                    ...p,
-                    integrations: {
-                      ...p.integrations,
-                      cloudinary: {
-                        ...p.integrations?.cloudinary,
-                        uploadPreset: e.target.value,
-                      },
-                    },
-                  }))
-                }
-              />
-              <Input
-                label="Folder"
-                name="cloudinary-folder"
-                value={v.integrations?.cloudinary?.folder || ""}
-                onChange={(e) =>
-                  setV((p) => ({
-                    ...p,
-                    integrations: {
-                      ...p.integrations,
-                      cloudinary: {
-                        ...p.integrations?.cloudinary,
-                        folder: e.target.value,
-                      },
-                    },
-                  }))
-                }
-              />
-              <Input
-                label="API key"
-                name="cloudinary-api-key"
-                value={v.integrations?.cloudinary?.apiKey || ""}
-                placeholder={v.integrations?.cloudinary?.credentialsConfigured ? "Saved securely - leave blank to keep" : "Cloudinary API key"}
-                onChange={(e) =>
-                  setV((p) => ({
-                    ...p,
-                    integrations: {
-                      ...p.integrations,
-                      cloudinary: {
-                        ...p.integrations?.cloudinary,
-                        apiKey: e.target.value,
-                      },
-                    },
-                  }))
-                }
-              />
-              <Input
-                label="API secret"
-                name="cloudinary-api-secret"
-                type="password"
-                value={v.integrations?.cloudinary?.apiSecret || ""}
-                placeholder={v.integrations?.cloudinary?.credentialsConfigured ? "Saved securely - leave blank to keep" : "Cloudinary API secret"}
-                onChange={(e) =>
-                  setV((p) => ({
-                    ...p,
-                    integrations: {
-                      ...p.integrations,
-                      cloudinary: {
-                        ...p.integrations?.cloudinary,
-                        apiSecret: e.target.value,
-                      },
-                    },
-                  }))
-                }
-              />
-            </div>
-            <p className="muted">Cloudinary credentials are encrypted before storage and never returned to the browser.</p>
+
           </>
         )}
         {tab === "email" && (
