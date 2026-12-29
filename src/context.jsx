@@ -9,8 +9,8 @@ export function StoreProvider({children}){
  const [cart,setCart]=useState(()=>{const v=read('bb-cart',[]);return Array.isArray(v)?v.filter(i=>i.productId&&Number.isInteger(i.quantity)&&i.quantity>0):[];}),[wishes,setWishes]=useState(()=>read('bb-wishes',[]));
  useEffect(()=>{
    const icon=document.querySelector('link[rel="icon"]');
-   if(icon) icon.href=imageUrl(store?.settings?.favicon)||'/favicon.svg';
- },[store?.settings?.favicon]);
+   if(icon && store?.settings) icon.href=imageUrl(store.settings.favicon?.trim())||'/favicon.svg';
+ },[store?.settings]);
  const [toast,setToast]=useState('');
  const notify=useCallback(msg=>setToast(msg),[]);
  const refresh=useCallback(async()=>{try{const [s,p]=await Promise.all([api('/store'),api('/products?limit=100')]);setStore(s);setProducts(p.products);setError('');}catch(e){setError(e.message);}},[]);
