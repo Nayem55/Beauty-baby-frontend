@@ -1,3 +1,4 @@
+import {imageUrl} from './imageUrl';
 import React,{createContext,useContext,useEffect,useState,useCallback} from 'react';
 import {api} from './api';
 const Context=createContext();
@@ -6,6 +7,10 @@ export const stockOf=p=>p?.variants?.length?p.variants.reduce((n,v)=>n+v.stock,0
 export function StoreProvider({children}){
  const [store,setStore]=useState(null),[error,setError]=useState(''),[user,setUser]=useState(null),[authReady,setAuthReady]=useState(false),[products,setProducts]=useState([]);
  const [cart,setCart]=useState(()=>{const v=read('bb-cart',[]);return Array.isArray(v)?v.filter(i=>i.productId&&Number.isInteger(i.quantity)&&i.quantity>0):[];}),[wishes,setWishes]=useState(()=>read('bb-wishes',[]));
+ useEffect(()=>{
+   const icon=document.querySelector('link[rel="icon"]');
+   if(icon) icon.href=imageUrl(store?.settings?.favicon)||'/favicon.svg';
+ },[store?.settings?.favicon]);
  const [toast,setToast]=useState('');
  const notify=useCallback(msg=>setToast(msg),[]);
  const refresh=useCallback(async()=>{try{const [s,p]=await Promise.all([api('/store'),api('/products?limit=100')]);setStore(s);setProducts(p.products);setError('');}catch(e){setError(e.message);}},[]);

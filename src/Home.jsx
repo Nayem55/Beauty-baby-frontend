@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useStore, stockOf } from './context';
 import { useLang } from './i18n';
 import { Icon, Img, ProductTray, SectionHead } from './shop/ui';
-import { optimizedImageUrl } from './imageUrl';
+import { imageUrl, optimizedImageUrl } from './imageUrl';
 
 export const AGE_BANDS = ['0-12m', '1-2y', '3-5y', '6-8y', '9y+'];
 export const PRICE_BANDS = [
@@ -77,7 +77,7 @@ export default function Home() {
           <section className="wrap campaigns">
             {store.banners.map(b => (
               <Link key={b.id} to={b.link || '/shop'} className="campaign">
-                <img src={optimizedImageUrl(b.image, { width: 1400, quality: 'auto:good' })} alt="" loading="lazy" />
+                <img src={imageUrl(b.image)} alt="" loading="lazy" />
                 <span><b>{b.title}</b>{b.subtitle}</span>
               </Link>
             ))}

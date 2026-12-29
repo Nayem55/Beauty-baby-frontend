@@ -1483,6 +1483,7 @@ function CrudEditor({ kind, value, busy, onClose, onSave }) {
     try {
       const f = new FormData();
       f.append("file", file);
+      if (kind === "banners") f.append("uploadType", "banner");
       set(
         "image",
         (await adminApi("/upload", { method: "POST", body: f })).url,
@@ -2386,14 +2387,15 @@ function StoreSettings() {
       setBusy(false);
     }
   }
-  async function upload(e) {
+  async function upload(e, field = "logo") {
     const file = e.target.files[0];
     if (!file) return;
     setBusy(true);
     try {
       const f = new FormData();
       f.append("file", file);
-      set("logo", (await adminApi("/upload", { method: "POST", body: f })).url);
+      f.append("uploadType", field);
+      set(field, (await adminApi("/upload", { method: "POST", body: f })).url);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -2513,6 +2515,14 @@ function StoreSettings() {
             {v.logo && (
               <img className="brand-preview" src={imageUrl(v.logo)} alt="Store logo" />
             )}
+            <label className="upload-box compact">
+              <Upload size={18} />
+              <span>Upload favicon</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,.ico"
+                onChange={e => upload(e, "favicon")} disabled={busy} />
+            </label>
+            <Input label="Favicon image link" name="favicon" value={v.favicon || ""} onChange={change} placeholder="https://example.com/favicon.png" />
+            {v.favicon && <img width="40" height="40" src={imageUrl(v.favicon)} alt="Favicon" />}
           </>
         )}
         {tab === "home" && (

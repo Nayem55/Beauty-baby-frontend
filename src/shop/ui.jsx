@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useStore, stockOf } from '../context';
 import { useLang, formatAge } from '../i18n';
 import { api, money } from '../api';
-import { optimizedImageUrl } from '../imageUrl';
+import { imageUrl, optimizedImageUrl } from '../imageUrl';
 
 // ---------------------------------------------------------------------------
 // Icons (24×24 line icons drawn with the current text colour)
@@ -296,7 +296,7 @@ export function Header() {
           <div className="row">
             <MobileMenu links={[...links, { to: '/shop?sale=1', label: t('nav.offers') }, { to: '/wishlist', label: t('nav.wishlist') }, { to: '/account', label: t('nav.account') }, { to: '/track', label: t('nav.trackOrder') }, { to: '/pages/delivery', label: t('nav.deliveryInfo') }]} />
             <Link to="/" className="logo" aria-label={s.brandName || 'Beauty & Baby'}>
-              <img src="/assets/logo-white.webp" alt={s.brandName || 'Beauty & Baby'} width="132" height="74" />
+              <img src={imageUrl(s.logo) || '/assets/logo-white.webp'} style={{objectFit:'contain',maxHeight:74}} alt={s.brandName || 'Beauty & Baby'} width="132" height="74" />
             </Link>
           </div>
           <HeaderSearch className="desktop-only" />
@@ -346,7 +346,7 @@ export function Footer() {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div className="footer-brand">
-          <img src="/assets/logo-white.webp" alt={s.brandName || 'Beauty & Baby'} width="132" height="74" loading="lazy" />
+          <img src={imageUrl(s.logo) || '/assets/logo-white.webp'} style={{objectFit:'contain',maxHeight:74}} alt={s.brandName || 'Beauty & Baby'} width="132" height="74" loading="lazy" />
           <p>{s.footerDescription}</p>
           <div className="footer-contact">
             {s.phone && <a href={'tel:' + s.phone.replace(/[^\d+]/g, '')}><Icon name="phone" size={16} />{s.phone}</a>}
